@@ -3,15 +3,25 @@
   --kw-page: #f7f9fc; --kw-muted: #526078; --kw-border: #e3e8f0;
   --kw-surface: #fff; --kw-radius: 18px; --kw-shadow: 0 8px 24px rgb(11 18 32 / 8%); --kw-space: 16px;
 }
-html,body,.stApp{font-family:"Sora","Segoe UI",sans-serif}
+html,body,.stApp{font-family:"Sora","Segoe UI",sans-serif;color-scheme:light}
 .stApp{background:var(--kw-page);color:var(--kw-navy)}
 .stApp [data-testid="stMainBlockContainer"]{max-width:1180px;padding:4rem 1.25rem 2rem}
 .stApp div[data-testid="stButton"] button,[data-testid="stBaseButton-secondary"]{background:#fff!important;color:#152238!important;border:1px solid #d8e1ef!important;opacity:1!important}
 .stApp div[data-testid="stButton"] button:hover,[data-testid="stBaseButton-secondary"]:hover{background:#eef3ff!important;border-color:#173b9a!important;color:#102d73!important}
 .stApp [data-testid="stBaseButton-primary"]{background:#173b9a!important;color:#fff!important;border:1px solid #173b9a!important;opacity:1!important}
 .stApp [data-testid="stBaseButton-primary"]:hover{background:#102d73!important;border-color:#102d73!important;color:#fff!important}
-.stApp [data-baseweb="select"]>div,.stApp input,.stApp textarea{background:#fff!important;color:#152238!important;border-color:#cbd5e1!important}
+.stApp button{background:#fff!important;color:#152238!important;border:1px solid #d8e1ef!important;opacity:1!important}
+.stApp button:hover{background:#eef3ff!important;border-color:#173b9a!important;color:#102d73!important}
+.stApp button[kind="primary"],.stApp [data-testid="stBaseButton-primary"],.stApp [data-testid="stChatInputSubmitButton"]{background:#173b9a!important;color:#fff!important;border:1px solid #173b9a!important;opacity:1!important}
+.stApp button[kind="primary"]:hover,.stApp [data-testid="stBaseButton-primary"]:hover,.stApp [data-testid="stChatInputSubmitButton"]:hover{background:#102d73!important;color:#fff!important}
+.stApp [data-baseweb="select"]>div,.stApp input,.stApp textarea,.stApp [data-testid="stChatInput"]{background:#fff!important;color:#152238!important;border-color:#cbd5e1!important}
+.stApp [data-testid="stChatInput"] textarea{background:#fff!important;color:#152238!important;caret-color:#173b9a!important}
+.stApp [data-testid="stChatInput"]>div{background:#fff!important;border:1px solid #cbd5e1!important;border-radius:12px!important}
+.stApp textarea::placeholder,.stApp input::placeholder,.stApp [data-testid="stChatInput"] textarea::placeholder{color:#64748b!important;opacity:1!important}
+.stApp [data-testid="stSelectbox"] [role="combobox"]{background:#fff!important;color:#152238!important}
 .stApp [data-testid="stWidgetLabel"],.stApp label{color:#26364d!important}
+.stApp a,.stApp [data-testid="stPageLink"] a,.stApp [data-testid="stPageLink"] a *{color:#173b9a!important;opacity:1!important}
+.stApp .js-plotly-plot .gtitle,.stApp .js-plotly-plot .xtick text,.stApp .js-plotly-plot .ytick text,.stApp .js-plotly-plot .legend text{fill:#26364d!important}
 .st-key-kw_authbar{margin:0 0 14px}.st-key-kw_authbar button,.st-key-kw_authbar a{min-height:44px;border-radius:999px}
 .kw-page{margin:0 0 18px}.kw-eyebrow{display:inline-block;color:var(--kw-blue);font-size:.72rem;font-weight:800;letter-spacing:.09em}
 .kw-page h1{margin:.35rem 0;font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.04em}.kw-page p{color:var(--kw-muted);max-width:68ch;line-height:1.55}.kw-line{width:42px;height:4px;border-radius:9px;background:var(--kw-yellow);margin-top:12px}
