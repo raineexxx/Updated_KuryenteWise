@@ -1,0 +1,53 @@
+import streamlit as st
+from utils.theme import hero, tip_cards, empty_state
+from utils.estimator import build_table, total_kwh
+from utils.advisor import get_tips, chat_reply
+from utils.i18n import empty_text
+
+st.set_page_config(page_title="Savings Advisor", page_icon="💡", layout="wide")
+hero("Savings Advisor", "Rule-based tips (no AI). Recommendations use your appliance table.")
+
+apps = st.session_state["appliances"]
+if not apps:
+    empty_state("💡", empty_text("appliances") + " You can also load demo data from Home.")
+    st.stop()
+
+rate = st.session_state["rate"]
+table = build_table(apps, rate)
+pred = st.session_state.get("predicted_kwh", total_kwh(apps))
+
+lang = st.session_state.get("lang", "English")
+st.subheader("Rule-based tips (no AI)")
+if st.button("Show savings tips", type="primary"):
+    with st.spinner("Calculating tips from your appliance use…"):
+        tips, source = get_tips(table, rate, pred, lang)
+    st.session_state["tips"], st.session_state["tips_source"] = tips, source
+
+if st.session_state.get("tips"):
+    tip_cards(st.session_state["tips"])
+    st.caption(f"Source: {st.session_state['tips_source']}")
+
+st.divider()
+st.subheader("💬 Ask KuryenteWise (rule-based)")
+st.caption("Type a question below, e.g. \"How can I lower my aircon cost?\" or \"Magkano ang bill next month?\"")
+chat = st.session_state.setdefault("chat", [])
+for m in chat:
+    with st.chat_message(m["role"]):
+        st.markdown(m["content"])
+with st.container():
+    question = st.chat_input("Ask about your bill, appliances, or saving tips...")
+if question:
+    with st.chat_message("user"):
+        st.markdown(question)
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            answer, source = chat_reply(question, table, rate, pred, chat, lang)
+        st.markdown(answer)
+        st.caption(f"Source: {source}")
+    chat += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
+if chat and st.button("Clear chat"):
+    st.session_state["chat"] = []
+    st.rerun()
+
+st.info("Want to test changes like \"aircon 2 hours less per day\"? Open **What-If** in the bottom menu. "
+        "To save your tips in a file, open **Report**.")

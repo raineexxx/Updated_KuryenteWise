@@ -1,0 +1,7 @@
+streamlit>=1.56
+pandas
+numpy
+scikit-learn
+plotly
+supabase>=2.18,<3
+pytest>=8,<9

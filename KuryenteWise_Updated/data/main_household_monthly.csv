@@ -1,0 +1,15 @@
+month,kwh,data_quality
+2025-10,292,chart estimate (+/- ~10 kWh)
+2025-11,321,chart estimate (+/- ~10 kWh)
+2025-12,302,chart estimate (+/- ~10 kWh)
+2026-01,292,chart estimate (+/- ~10 kWh)
+2026-02,225,chart estimate (+/- ~10 kWh)
+2026-03,235,chart estimate (+/- ~10 kWh)
+2026-04,264,chart estimate (+/- ~10 kWh)
+2026-05,369,chart estimate (+/- ~10 kWh)
+2026-06,393,chart estimate (+/- ~10 kWh)
+2026-07,340,chart estimate (+/- ~10 kWh)
+2026-08,273,chart estimate (+/- ~10 kWh)
+2026-09,340,VECO bill actual
+2026-10,272,VECO bill actual
+2026-11,317,VECO bill actual
