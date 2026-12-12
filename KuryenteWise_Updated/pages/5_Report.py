@@ -7,16 +7,16 @@ from utils.theme import STRETCH, hero
 from utils.estimator import build_table, total_kwh
 from utils.advisor import _fallback_tips
 from models.predictor import predict_next
-from utils.i18n import empty_text
+from utils.i18n import empty_text, ui
 
 st.set_page_config(page_title="Report", page_icon="📄", layout="wide")
-hero("Downloadable Report", "Summary of your usage, prediction and recommendations.")
+hero(ui("Downloadable Report", "Ulat na Mada-download", "Report nga Ma-download"), ui("Summary of your usage, prediction and recommendations.", "Buod ng iyong konsumo, pagtataya, at mga rekomendasyon.", "Katingbanan sa imong konsumo, tagna ug mga rekomendasyon."))
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 apps = st.session_state["appliances"]
 if not apps:
-    st.info(empty_text("report") + " You can also load demo data from Home.")
+    st.info(empty_text("report") + " " + ui("You can also load demo data from Home.", "Maaari ka ring mag-load ng demo data sa Home.", "Mahimo ka usab mag-load og demo data sa Home."))
     st.stop()
 
 rate = st.session_state["rate"]
@@ -26,8 +26,9 @@ kwh = total_kwh(apps)
 bill = kwh * rate
 top3 = table.sort_values("Cost (PHP)", ascending=False).head(3)
 
-# prediction
-pred, method = predict_next(hist, kwh)
+# prediction returns a structured result with value, range, and method.
+forecast = predict_next(hist, kwh)
+pred, method = forecast["value"], forecast["method"]
 pred_bill = pred * rate
 
 # tips: use tips if the user generated them on the Savings Advisor page, otherwise rule-based
@@ -59,6 +60,7 @@ def build_markdown() -> str:
     else:
         L += ["", "No bill history entered."]
     L += ["", "## 3. Next-month prediction", f"Predicted usage: {pred:,.1f} kWh",
+          f"Indicative range: {forecast['low']:,.1f}–{forecast['high']:,.1f} kWh",
           f"Predicted bill: PHP {pred_bill:,.2f}", f"Method: {method}", "",
           "## 4. Energy-saving recommendations", "", tips, "", f"*Source: {tips_source}*"]
     return "\n".join(L)
@@ -121,7 +123,7 @@ th,td{{border:1px solid #ccd3cf;padding:6px 10px;text-align:left}} th{{backgroun
 <p><b>Biggest energy consumers:</b> {e(biggest)}</p>
 <h2>2. Bill history</h2>{hist_html}
 <h2>3. Next-month prediction</h2>
-<p>Predicted usage: <b>{pred:,.1f} kWh</b><br>Predicted bill: <b>PHP {pred_bill:,.2f}</b><br>Method: {e(method)}</p>
+<p>Predicted usage: <b>{pred:,.1f} kWh</b><br>Indicative range: {forecast['low']:,.1f}–{forecast['high']:,.1f} kWh<br>Predicted bill: <b>PHP {pred_bill:,.2f}</b><br>Method: {e(method)}</p>
 <h2>4. Energy-saving recommendations</h2>{tips_to_html(tips)}
 <p class="src">Source: {e(tips_source)}</p>
 </body></html>"""
@@ -132,31 +134,31 @@ html_text = build_html()
 csv_text = table.to_csv(index=False)
 
 b = st.columns(3)
-b[0].download_button("Download report (HTML)", html_text, "kuryentewise_report.html", "text/html",
+b[0].download_button(ui("Download report (HTML)", "I-download ang ulat (HTML)", "I-download ang report (HTML)"), html_text, "kuryentewise_report.html", "text/html",
                      type="primary", **STRETCH)
-b[1].download_button("Download report (Markdown)", md_text, "kuryentewise_report.md", "text/markdown",
+b[1].download_button(ui("Download report (Markdown)", "I-download ang ulat (Markdown)", "I-download ang report (Markdown)"), md_text, "kuryentewise_report.md", "text/markdown",
                      **STRETCH)
-b[2].download_button("Download appliance table (CSV)", csv_text, "kuryentewise_appliances.csv", "text/csv",
+b[2].download_button(ui("Download appliance table (CSV)", "I-download ang talaan ng appliance (CSV)", "I-download ang talaan sa appliances (CSV)"), csv_text, "kuryentewise_appliances.csv", "text/csv",
                      **STRETCH)
-st.caption("Tip: open the HTML file in your browser and choose Print > Save as PDF.")
+st.caption(ui("Tip: open the HTML file in your browser and choose Print > Save as PDF.", "Tip: buksan ang HTML sa browser at piliin ang Print > Save as PDF.", "Tip: ablihi ang HTML sa browser ug pilia ang Print > Save as PDF."))
 st.divider()
 
 # on-screen preview
-st.header("KuryenteWise Report")
-st.caption(f"Generated: {today_str}")
-st.subheader("1. Appliance usage and estimated bill")
+st.header(ui("KuryenteWise Report", "Ulat ng KuryenteWise", "Report sa KuryenteWise"))
+st.caption(f"{ui('Generated', 'Ginawa', 'Gihimo')}: {today_str}")
+st.subheader(ui("1. Appliance usage and estimated bill", "1. Konsumo ng appliance at tinatayang bill", "1. Konsumo sa gamit ug banabana nga bayranan"))
 st.write(f"Electricity rate: PHP {rate:g} per kWh")
 st.dataframe(table, hide_index=True, **STRETCH)
 st.markdown(f"**Estimated monthly usage:** {kwh:,.1f} kWh  \n**Estimated monthly bill:** PHP {bill:,.2f}")
 st.markdown(f"**Biggest energy consumers:** {biggest}")
-st.subheader("2. Bill history")
+st.subheader(ui("2. Bill history", "2. Kasaysayan ng bill", "2. Kasaysayan sa bayranan"))
 if hist:
     st.dataframe([{"Month": MONTHS[x["month"] - 1], "kWh": x["kwh"], "Bill (PHP)": x["bill"]} for x in hist],
                  hide_index=True, **STRETCH)
 else:
-    st.info("No bill history yet. Add months on the Bill History page.")
-st.subheader("3. Next-month prediction")
-st.markdown(f"Predicted usage: **{pred:,.1f} kWh**  \nPredicted bill: **PHP {pred_bill:,.2f}**  \nMethod: {method}")
-st.subheader("4. Energy-saving recommendations")
+    st.info(ui("No bill history yet. Add months on the Bill History page.", "Wala pang bill history. Magdagdag ng buwan sa Bill History.", "Wala pay kasaysayan sa bayranan. Idugang ang mga bulan sa Bill History."))
+st.subheader(ui("3. Next-month prediction", "3. Pagtataya sa susunod na buwan", "3. Tagna sa sunod nga bulan"))
+st.markdown(f"{ui('Predicted usage', 'Tinatayang konsumo', 'Banabana nga konsumo')}: **{pred:,.1f} kWh**  \n{ui('Indicative range', 'Tinatayang saklaw', 'Banabana nga gilay-on')}: {forecast['low']:,.1f}–{forecast['high']:,.1f} kWh  \n{ui('Predicted bill', 'Tinatayang bill', 'Banabana nga bayranan')}: **PHP {pred_bill:,.2f}**  \n{ui('Method', 'Paraan', 'Pamaagi')}: {method}")
+st.subheader(ui("4. Energy-saving recommendations", "4. Mga rekomendasyon sa pagtitipid ng enerhiya", "4. Mga rekomendasyon sa pagtipid sa enerhiya"))
 st.markdown(tips)
 st.caption(f"Source: {tips_source}")
