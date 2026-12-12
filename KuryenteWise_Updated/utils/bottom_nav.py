@@ -1,29 +1,32 @@
 """Primary mobile navigation; all destinations remain available through page links."""
 import streamlit as st
 from utils.theme import STRETCH
+from utils.i18n import ui
 
-MENU = (
-    ("home.py", "Estimate", "Estimate", "home"),
-    ("pages/1_Bill_History_and_Prediction.py", "Track", "Track", "history"),
-    ("pages/2_Dashboard.py", "Save", "Save", "savings"),
-    ("pages/5_Report.py", "Report", "Report", "description"),
-)
+def menu():
+    return (
+        ("home.py", ui("Estimate", "Tantiya", "Banabana"), "Estimate", "home"),
+        ("pages/1_Bill_History_and_Prediction.py", ui("Track", "Subaybayan", "Subay"), "Track", "history"),
+        ("pages/2_Dashboard.py", ui("Save", "Magtipid", "Pagtipid"), "Save", "savings"),
+        ("pages/5_Report.py", ui("Report", "Ulat", "Report"), "Report", "description"),
+    )
 
 
 def build_pages():
     return [
-        st.Page("home.py", title="Estimate", default=True),
-        st.Page("pages/1_Bill_History_and_Prediction.py", title="Track"),
-        st.Page("pages/2_Dashboard.py", title="Save"),
-        st.Page("pages/3_Savings_Advisor.py", title="Savings Advisor"),
-        st.Page("pages/4_What_If_Simulator.py", title="What If Simulator"),
-        st.Page("pages/5_Report.py", title="Report"),
-        st.Page("pages/6_Data_and_Method.py", title="Data & Method"),
+        st.Page("home.py", title=ui("Estimate", "Tantiya", "Banabana"), default=True),
+        st.Page("pages/1_Bill_History_and_Prediction.py", title=ui("Track", "Subaybayan", "Subay")),
+        st.Page("pages/2_Dashboard.py", title=ui("Dashboard", "Dashboard", "Dashboard")),
+        st.Page("pages/3_Savings_Advisor.py", title=ui("Savings Advisor", "Tagapayo sa pagtitipid", "Tambag sa pagtipid")),
+        st.Page("pages/4_What_If_Simulator.py", title=ui("What-If Simulator", "Subukan ang pagbabago", "Sulayi ang kausaban")),
+        st.Page("pages/5_Report.py", title=ui("Report", "Ulat", "Report")),
+        st.Page("pages/6_Data_and_Method.py", title=ui("Data & Method", "Datos at Paraan", "Datos ug Pamaagi")),
     ]
 
 
 def render_bottom_nav(current_page, pages):
     primary = [pages[0], pages[1], pages[2], pages[5]]
+    labels = menu()
     st.markdown("""<style>
 .stApp .st-key-kw_bottom_nav{position:static;z-index:5;max-width:1180px;margin:0 auto 18px;background:transparent;border:0;padding:0}
 .st-key-kw_bottom_nav a{min-height:44px;display:flex;flex-direction:row;align-items:center;justify-content:center;padding:8px;text-align:center;border:1px solid var(--kw-border,#e3e8f0);border-radius:12px;background:var(--secondary-background-color,#fff);color:#152238!important;opacity:1!important}
@@ -36,6 +39,6 @@ def render_bottom_nav(current_page, pages):
 </style>""", unsafe_allow_html=True)
     with st.container(key="kw_bottom_nav"):
         cols = st.columns(4)
-        for col, page, (_, label, _, icon) in zip(cols, primary, MENU):
+        for col, page, (_, label, _, icon) in zip(cols, primary, labels):
             with col:
                 st.page_link(page, label=label, icon=f":material/{icon}:", **STRETCH)
