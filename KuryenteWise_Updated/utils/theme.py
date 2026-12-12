@@ -3,6 +3,7 @@ import base64
 from html import escape
 from inspect import signature
 import streamlit as st
+from utils.i18n import ui
 
 STRETCH = {"width": "stretch"} if "width" in signature(st.plotly_chart).parameters else {"use_container_width": True}
 NAVY = "#0B1220"
@@ -25,17 +26,17 @@ def landing_hero(kwh=None, bill=None, rate=None, n_apps=0):
     cents = round(float(bill) * 100) if live else 476561
     kwh_t = f"{kwh:,.1f}" if live else "309.7"
     rate_t = f"{rate:,.2f}" if live and rate else "15.39"
-    tag = "YOUR ESTIMATE" if live else "VECO BILL AVERAGE · SEP–NOV 2026"
-    sub = "estimated monthly bill" if live else "average current bill (3 bills)"
-    usage_label = "your monthly estimate" if live else "average billed usage"
+    tag = ui("YOUR ESTIMATE", "TANTIYA MO", "IMONG BANABANA") if live else "VECO BILL AVERAGE · SEP–NOV 2026"
+    sub = ui("estimated monthly bill", "tinatayang buwanang bill", "banabana nga bayranan kada bulan") if live else ui("average current bill (3 bills)", "karaniwang bill ngayon (3 bill)", "kasagarang bayranan karon (3 ka bill)")
+    usage_label = ui("your monthly estimate", "tantiya mo kada buwan", "imong banabana kada bulan") if live else ui("average billed usage", "karaniwang konsumo sa bill", "kasagarang konsumo sa bill")
     with st.container(key="kw_hero"):
         left, right = st.columns([1.2, .8], gap="large")
         with left:
             st.markdown(
-                f'<span class="kw-chip">ELECTRICITY ESTIMATOR FOR CEBU HOUSEHOLDS</span>'
+                f'<span class="kw-chip">{ui("ELECTRICITY ESTIMATOR FOR CEBU HOUSEHOLDS", "TANTIYA NG KURYENTE PARA SA MGA SAMBAHAYAN SA CEBU", "BANABANA SA KURYENTE PARA SA MGA PANIMALAY SA CEBU")}</span>'
                 f'<div class="kw-brand"><span class="k1">Kuryente</span><img src="{_uri(BOLT)}" alt=""><span class="k2">Wise</span></div>'
-                '<div class="kw-lead">Estimate your household electricity use and monthly bill before it arrives. Try the calculator without an account.</div>'
-                '<div class="kw-pills"><span>22-household convenience sample</span><span>1 household with VECO bills</span><span>DOE PELP formula</span><span>No generative AI</span></div>',
+                f'<div class="kw-lead">{ui("Estimate your household electricity use and monthly bill before it arrives. Try the calculator without an account.", "Tantiyahin ang konsumo at buwanang bill ng inyong bahay bago ito dumating. Subukan ang calculator nang walang account.", "Banabaya ang konsumo sa kuryente ug bayranan kada bulan sa inyong panimalay. Sulayi ang calculator nga walay account.")}</div>'
+                f'<div class="kw-pills"><span>{ui("22-household convenience sample", "Sample ng 22 sambahayan", "Sample sa 22 ka panimalay")}</span><span>{ui("1 household with VECO bills", "1 sambahayang may VECO bill", "1 ka panimalay nga adunay VECO bill")}</span><span>DOE PELP</span><span>{ui("No generative AI", "Walang generative AI", "Walay generative AI")}</span></div>',
                 unsafe_allow_html=True,
             )
         with right:
@@ -55,7 +56,13 @@ def landing_hero(kwh=None, bill=None, rate=None, n_apps=0):
 
 
 def feature_cards():
-    st.markdown('<div class="kw-cards"><div class="kw-card"><div class="ic">🧮</div><small>STEP 01</small><h3>Estimate</h3><p>Choose appliances, quantities and daily hours to estimate monthly use and cost.</p></div><div class="kw-card"><div class="ic">📈</div><small>STEP 02</small><h3>Forecast</h3><p>Use your entered bill history with a classical trend method to view next month.</p></div><div class="kw-card"><div class="ic">💡</div><small>STEP 03</small><h3>Save</h3><p>Review rule-based tips and test simple changes in What-If.</p></div></div>', unsafe_allow_html=True)
+    labels = (
+        (ui("Estimate", "Tantiya", "Banabana"), ui("Choose appliances, quantities and daily hours to estimate monthly use and cost.", "Pumili ng mga appliance, dami, at oras bawat araw para tantiyahin ang buwanang konsumo at gastos.", "Pilia ang mga gamit, gidaghanon ug oras kada adlaw aron banabanaon ang konsumo ug gasto kada bulan.")),
+        (ui("Forecast", "Pagtataya", "Tagna"), ui("Use your entered bill history with a classical trend method to view next month.", "Gamitin ang kasaysayan ng bill para tantiyahin ang susunod na buwan.", "Gamita ang imong mga bill kaniadto aron banabanaon ang sunod nga bulan.")),
+        (ui("Save", "Magtipid", "Pagtipid"), ui("Review rule-based tips and test simple changes in What-If.", "Tingnan ang mga tip at subukan ang mga pagbabago sa What-If.", "Tan-awa ang mga tip ug sulayi ang kausaban sa What-If.")),
+    )
+    cards = "".join(f'<div class="kw-card"><div class="ic">{icon}</div><small>{ui("STEP", "HAKBANG", "LAKANG")} 0{i}</small><h3>{title}</h3><p>{body}</p></div>' for icon, (title, body) in zip(("🧮", "📈", "💡"), labels))
+    st.markdown(f'<div class="kw-cards">{cards}</div>', unsafe_allow_html=True)
 
 def hero(title: str, subtitle: str = "", bolt: bool = True):
     st.markdown(f'<div class="kw-page"><span class="kw-eyebrow">KURYENTEWISE</span><h1>{escape(title)}</h1><p>{escape(subtitle)}</p><div class="kw-line"></div></div>', unsafe_allow_html=True)
