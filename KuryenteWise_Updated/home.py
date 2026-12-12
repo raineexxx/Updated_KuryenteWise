@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.express as px
 from utils.appliances import ACCESSED, APPLIANCES, PRESET, VECO_AVG_RATE, source_list, source_rows
 from utils.estimator import build_table, total_kwh
-from utils.i18n import LANGS, t
+from utils.i18n import LANGS, t, ui
 from utils.peers import compare, knn, validation
 from utils.state import load_demo
 from utils.theme import STRETCH, landing_hero, feature_cards, style_fig, PALETTE, empty_state, section, result_card, save_card, source_cards
@@ -28,7 +28,7 @@ else:
 feature_cards()
 st.markdown(f"## {t('hook')}")
 st.caption(t("sub"))
-st.caption("Estimate method: watts × quantity × hours/day × 30 ÷ 1,000 × duty cycle. Aircon uses the project’s fitted duty-cycle assumption.")
+st.caption(ui("Estimate method: watts × quantity × hours/day × 30 ÷ 1,000 × duty cycle. Aircon uses the project's fitted duty-cycle assumption.", "Paraan: watts × dami × oras/araw × 30 ÷ 1,000 × duty cycle. May tinatayang duty cycle ang aircon.", "Pamaagi: watts × gidaghanon × oras/adlaw × 30 ÷ 1,000 × duty cycle. Adunay gibanabanang duty cycle ang aircon."))
 
 # ---- Step 1: tap tiles ----
 section(1, t('s1'), t('step', n=1))
@@ -99,8 +99,8 @@ table = build_table(apps, rate)
 kwh = total_kwh(apps)
 monthly_bill = kwh * rate
 result_card(kwh, monthly_bill, monthly_bill / 30, t("res"))
-if st.checkbox("Show kWh per person (include live-in helpers)", value=bool(st.session_state.get("household_size")), key="show_per_person"):
-    people = st.number_input("People in the household", min_value=1, max_value=30,
+if st.checkbox(ui("Show kWh per person (include live-in helpers)", "Ipakita ang kWh bawat tao (isama ang mga kasambahay)", "Ipakita ang kWh kada tawo (apila ang mga nagpuyo nga katabang)"), value=bool(st.session_state.get("household_size")), key="show_per_person"):
+    people = st.number_input(ui("People in the household", "Bilang ng tao sa bahay", "Pila ka tawo sa panimalay"), min_value=1, max_value=30,
                              value=int(st.session_state.get("household_size", 1)), step=1)
     st.session_state["household_size"] = people
     st.metric("Estimated kWh per person", f"{kwh / people:,.1f} kWh/month")
@@ -115,7 +115,7 @@ with st.expander(t("label_title")):
     c1.link_button("DOE PELP product list", "https://pelp.eumb.ph/", **STRETCH)
     c2.link_button("Wattmatters", "https://wattmatters.org.ph/", **STRETCH)
 pie = px.pie(table, names="Appliance", values="Cost (PHP)", hole=.58,
-             color_discrete_sequence=PALETTE, title="Share of estimated monthly cost")
+             color_discrete_sequence=PALETTE, title=ui("Share of estimated monthly cost", "Bahagi ng tinatayang buwanang gastos", "Bahagi sa banabana nga gasto kada bulan"))
 pie.update_layout(height=340, legend_title_text="Appliance")
 st.plotly_chart(style_fig(pie), **STRETCH)
 top1 = table.sort_values("kWh/month").iloc[-1]
